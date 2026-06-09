@@ -11,16 +11,40 @@
   <!-- Link do CSS -->
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="dark-theme">
   <div class="app-container">
     <!-- Header -->
     <header class="app-header">
-      <div class="logo">
-        <svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="12" y1="1" x2="12" y2="23"></line>
-          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-        </svg>
-        <h1>Finance<span>Flow</span></h1>
+      <div class="header-top">
+        <div class="logo">
+          <svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="1" x2="12" y2="23"></line>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+          <h1>Finance<span>Flow</span></h1>
+        </div>
+        <!-- Controles do Topo (Alternador de Tema & Badge) -->
+        <div class="header-controls">
+          <span class="badge-dev">Dev: Diego | ADS</span>
+          <button id="theme-toggle" class="btn-theme" title="Alternar Tema">
+            <!-- Sol (Tema Claro) -->
+            <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <!-- Lua (Tema Escuro) -->
+            <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
       </div>
       <p class="subtitle">Seu painel de controle financeiro pessoal</p>
     </header>
@@ -70,6 +94,24 @@
           </div>
           <p class="card-value" id="total-balance">R$ 0,00</p>
         </div>
+      </section>
+
+      <!-- Barra de Progresso do Orçamento (Alerta de Gastos) -->
+      <section class="budget-section card-box" id="budget-container" style="display: none;">
+        <div class="budget-info">
+          <div class="budget-title">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="budget-icon-svg">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+            <span>Consumo do Orçamento (Despesas vs. Receitas)</span>
+          </div>
+          <span id="budget-percentage" class="budget-percentage">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="budget-progress-fill"></div>
+        </div>
+        <p class="budget-message" id="budget-message-text">Você ainda não possui receitas registradas para calcular o limite.</p>
       </section>
 
       <!-- Grid Principal de Conteúdo -->
@@ -134,11 +176,33 @@
         <section class="history-section card-box">
           <div class="history-header">
             <h2>Histórico de Transações</h2>
-            <!-- Filtros -->
+            <!-- Filtros Rápidos (Tabs) -->
             <div class="filter-tabs">
               <button class="filter-btn active" data-filter="all">Todas</button>
               <button class="filter-btn" data-filter="income">Receitas</button>
               <button class="filter-btn" data-filter="expense">Despesas</button>
+            </div>
+          </div>
+
+          <!-- Filtros de Busca e Categoria Avançados -->
+          <div class="search-filters-row">
+            <div class="search-box">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="search-icon">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" id="search-input" placeholder="Buscar por descrição...">
+            </div>
+            <div class="category-filter-box">
+              <select id="filter-category">
+                <option value="all">Todas Categorias</option>
+                <option value="Salário">Salário</option>
+                <option value="Alimentação">Alimentação</option>
+                <option value="Transporte">Transporte</option>
+                <option value="Moradia">Moradia</option>
+                <option value="Lazer">Lazer</option>
+                <option value="Outros">Outros</option>
+              </select>
             </div>
           </div>
 
@@ -165,8 +229,8 @@
                 <polyline points="14 2 14 8 20 8"></polyline>
                 <line x1="9" y1="15" x2="15" y2="15"></line>
               </svg>
-              <p>Nenhuma transação cadastrada ainda.</p>
-              <span>Comece adicionando uma no formulário ao lado!</span>
+              <p>Nenhuma transação encontrada.</p>
+              <span>Tente cadastrar uma nova ou mudar os filtros de busca.</span>
             </div>
           </div>
         </section>

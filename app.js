@@ -5,6 +5,8 @@
 // 1. Estado Global da Aplicação
 let transactions = [];
 let currentFilter = 'all'; // 'all' | 'income' | 'expense'
+let searchQuery = '';
+let selectedCategoryFilter = 'all';
 
 // Dados iniciais de exemplo (caso o usuário não tenha nada salvo no navegador)
 const initialTransactions = [
@@ -31,6 +33,14 @@ const initialTransactions = [
     type: 'expense',
     category: 'Transporte',
     date: getTodayDateString(-2)
+  },
+  {
+    id: '4',
+    description: 'Cinema e Jantar Shopping',
+    amount: 180.00,
+    type: 'expense',
+    category: 'Lazer',
+    date: getTodayDateString(-3)
   }
 ];
 
@@ -45,18 +55,32 @@ const inputDate = document.getElementById('date');
 const totalIncomeEl = document.getElementById('total-income');
 const totalExpenseEl = document.getElementById('total-expense');
 const totalBalanceEl = document.getElementById('total-balance');
-const balanceCardBox = document.getElementById('card-balance-box');
 
+// Elementos da Barra de Orçamento
+const budgetContainer = document.getElementById('budget-container');
+const budgetPercentageEl = document.getElementById('budget-percentage');
+const budgetProgressFill = document.getElementById('budget-progress-fill');
+const budgetMessageText = document.getElementById('budget-message-text');
+
+// Filtros
+const searchInput = document.getElementById('search-input');
+const filterCategorySelect = document.getElementById('filter-category');
+const filterBtns = document.querySelectorAll('.filter-btn');
+
+// Outros
 const transactionsList = document.getElementById('transactions-list');
 const emptyState = document.getElementById('empty-state');
-const filterBtns = document.querySelectorAll('.filter-btn');
 const toastContainer = document.getElementById('toast-container');
+const themeToggleBtn = document.getElementById('theme-toggle');
 
 // 3. Inicialização do App
 document.addEventListener('DOMContentLoaded', () => {
   // Configura a data padrão para o input como "hoje"
   inputDate.value = getTodayDateString(0);
   
+  // Inicializa o tema do navegador (Salvo no localStorage)
+  initTheme();
+
   // Carrega transações salvas ou carrega os exemplos iniciais
   const savedTransactions = localStorage.getItem('financeflow_transactions');
   if (savedTransactions) {
@@ -73,14 +97,52 @@ document.addEventListener('DOMContentLoaded', () => {
   updateUI();
 });
 
-// 4. Configuração de Eventos
+// 4. Configuração de Temas (Claro / Escuro)
+function initTheme() {
+  const savedTheme = localStorage.getItem('financeflow_theme');
+  
+  if (savedTheme === 'light') {
+    document.body.classList.add('light-theme');
+  } else {
+    document.body.classList.remove('light-theme');
+  }
+}
+
+function toggleTheme() {
+  const body = document.body;
+  body.classList.toggle('light-theme');
+  
+  if (body.classList.contains('light-theme')) {
+    localStorage.setItem('financeflow_theme', 'light');
+    showToast('Modo Claro ativado!', 'info');
+  } else {
+    localStorage.setItem('financeflow_theme', 'dark');
+    showToast('Modo Escuro ativado!', 'info');
+  }
+}
+
+// 5. Configuração de Eventos
 function setupEventListeners() {
   // Submissão do Formulário
   form.addEventListener('submit', handleAddTransaction);
 
-  // Botões de Filtro
+  // Alternador de Tema
+  themeToggleBtn.addEventListener('click', toggleTheme);
+
+  // Ouvintes de Busca e Filtros
+  searchInput.addEventListener('input', (e) => {
+    searchQuery = e.target.value.toLowerCase().trim();
+    renderList();
+  });
+
+  filterCategorySelect.addEventListener('change', (e) => {
+    selectedCategoryFilter = e.target.value;
+    renderList();
+  });
+
+  // Botões de Filtro Rápido (Tabs)
   filterBtns.forEach(btn => {
-    btn.addEventListener('click', (e) => {
+    btn.addEventListener('click', () => {
       // Remove classe ativa de todos
       filterBtns.forEach(b => b.classList.remove('active'));
       // Adiciona classe ativa no clicado
@@ -92,7 +154,7 @@ function setupEventListeners() {
   });
 }
 
-// 5. Funções Controladoras (Handlers)
+// 6. Funções Controladoras (Handlers)
 function handleAddTransaction(e) {
   e.preventDefault();
 
@@ -119,7 +181,7 @@ function handleAddTransaction(e) {
   };
 
   // Atualiza estado e salva
-  transactions.unshift(newTransaction); // Adiciona no início da lista
+  transactions.unshift(newTransaction);
   saveToLocalStorage();
   
   // Atualiza a interface
@@ -131,21 +193,19 @@ function handleAddTransaction(e) {
   inputType.value = 'income';
   inputCategory.value = 'Salário';
 
-  showToast('Transação adicionada com sucesso!', 'success');
+  showToast('Transação adicionada!', 'success');
 }
 
-function handleDeleteTransaction(id) {
-  // Filtra as transações removendo a correspondente ao id
+// Tornamos global para que o clique inline no HTML (onclick) consiga acessar
+window.handleDeleteTransaction = function(id) {
   transactions = transactions.filter(t => t.id !== id);
   saveToLocalStorage();
   
-  // Atualiza interface
   updateUI();
-  
   showToast('Transação excluída!', 'info');
-}
+};
 
-// 6. Atualização da Interface (UI)
+// 7. Atualização da Interface (UI)
 function updateUI() {
   updateSummary();
   renderList();
@@ -171,11 +231,52 @@ function updateSummary() {
   totalBalanceEl.innerText = formatCurrency(balanceTotal);
 
   // Efeito estético dinâmico no card do Saldo
-  // Se o saldo for negativo, deixa o texto vermelho e adiciona uma borda sutil de aviso
   if (balanceTotal < 0) {
     totalBalanceEl.style.color = 'var(--color-expense)';
   } else {
-    totalBalanceEl.style.color = 'var(--text-primary)';
+    totalBalanceEl.style.color = ''; // Mantém cor padrão do tema
+  }
+
+  // Lógica da Barra de Orçamento (Gastos vs Receitas)
+  updateBudgetProgressBar(incomeTotal, expenseTotal);
+}
+
+function updateBudgetProgressBar(income, expenses) {
+  if (income <= 0) {
+    // Esconde o container se não houver receitas (não há orçamento)
+    budgetContainer.style.display = 'none';
+    return;
+  }
+
+  budgetContainer.style.display = 'flex';
+  
+  // Calcula porcentagem gasta (limita em no máximo 100% para evitar bug visual na barra)
+  const percent = (expenses / income) * 100;
+  const displayPercent = Math.round(percent);
+  
+  budgetPercentageEl.innerText = `${displayPercent}%`;
+  
+  // Atualiza largura da barra
+  const barWidth = Math.min(displayPercent, 100);
+  budgetProgressFill.style.width = `${barWidth}%`;
+
+  // Altera cor da barra e mensagem com base nos gastos
+  if (displayPercent <= 50) {
+    budgetProgressFill.style.backgroundColor = 'var(--color-income)'; // Verde
+    budgetMessageText.innerText = `Excelente! Você gastou ${formatCurrency(expenses)} de suas receitas. Suas finanças estão saudáveis.`;
+    budgetMessageText.style.color = 'var(--text-secondary)';
+  } else if (displayPercent <= 85) {
+    budgetProgressFill.style.backgroundColor = 'var(--color-warning)'; // Laranja
+    budgetMessageText.innerText = `Atenção: Você consumiu ${displayPercent}% do seu orçamento. Tente moderar novos gastos.`;
+    budgetMessageText.style.color = 'var(--color-warning)';
+  } else {
+    budgetProgressFill.style.backgroundColor = 'var(--color-expense)'; // Vermelho
+    if (percent > 100) {
+      budgetMessageText.innerText = `Alerta Crítico: Seus gastos ultrapassaram suas receitas em ${formatCurrency(expenses - income)}!`;
+    } else {
+      budgetMessageText.innerText = `Alerta: Você consumiu ${displayPercent}% das suas receitas. Evite novos gastos!`;
+    }
+    budgetMessageText.style.color = 'var(--color-expense)';
   }
 }
 
@@ -183,10 +284,18 @@ function renderList() {
   // Limpa a tabela
   transactionsList.innerHTML = '';
 
-  // Filtra a lista com base na tab selecionada
+  // Filtra as transações com base nas abas, busca por texto e categoria
   const filtered = transactions.filter(t => {
-    if (currentFilter === 'all') return true;
-    return t.type === currentFilter;
+    // 1. Filtro Rápido (Todas / Receitas / Despesas)
+    const matchesTab = currentFilter === 'all' || t.type === currentFilter;
+    
+    // 2. Busca por Texto (Descrição)
+    const matchesSearch = t.description.toLowerCase().includes(searchQuery);
+    
+    // 3. Filtro por Categoria
+    const matchesCategory = selectedCategoryFilter === 'all' || t.category === selectedCategoryFilter;
+
+    return matchesTab && matchesSearch && matchesCategory;
   });
 
   // Controla o estado vazio
@@ -226,7 +335,7 @@ function renderList() {
   }
 }
 
-// 7. Funções Utilitárias (Helpers)
+// 8. Funções Utilitárias (Helpers)
 function saveToLocalStorage() {
   localStorage.setItem('financeflow_transactions', JSON.stringify(transactions));
 }
@@ -239,7 +348,6 @@ function formatCurrency(value) {
 }
 
 function formatDate(dateString) {
-  // Ajusta a data para evitar o problema de fuso horário local ao converter strings YYYY-MM-DD
   const parts = dateString.split('-');
   if (parts.length === 3) {
     const year = parts[0];
@@ -256,7 +364,6 @@ function getTodayDateString(offsetDays = 0) {
   return date.toISOString().split('T')[0];
 }
 
-// Função para prevenir ataques de Scripting (XSS) ao inserir dados inseridos pelo usuário no HTML
 function escapeHTML(str) {
   return str.replace(/&/g, "&amp;")
             .replace(/</g, "&lt;")
@@ -265,7 +372,7 @@ function escapeHTML(str) {
             .replace(/'/g, "&#039;");
 }
 
-// 8. Sistema de Toast Notifications (Notificações)
+// 9. Sistema de Toast Notifications (Notificações)
 function showToast(message, type = 'info') {
   // Cria elemento do toast
   const toast = document.createElement('div');
