@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinanceFlow | Controle Financeiro Pessoal</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Link do CSS -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo">
+        <svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="1" x2="12" y2="23"></line>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+        </svg>
+        <h1>Finance<span>Flow</span></h1>
+      </div>
+      <p class="subtitle">Seu painel de controle financeiro pessoal</p>
+    </header>
+
+    <main class="app-main">
+      <!-- Cards de Resumo -->
+      <section class="summary-section">
+        <!-- Card Entradas -->
+        <div class="summary-card card-income" id="card-income-box">
+          <div class="card-header">
+            <h3>Receitas</h3>
+            <div class="icon-circle icon-income">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="19" x2="12" y2="5"></line>
+                <polyline points="5 12 12 5 19 12"></polyline>
+              </svg>
+            </div>
+          </div>
+          <p class="card-value" id="total-income">R$ 0,00</p>
+        </div>
+
+        <!-- Card Saídas -->
+        <div class="summary-card card-expense" id="card-expense-box">
+          <div class="card-header">
+            <h3>Despesas</h3>
+            <div class="icon-circle icon-expense">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <polyline points="19 12 12 19 5 12"></polyline>
+              </svg>
+            </div>
+          </div>
+          <p class="card-value" id="total-expense">R$ 0,00</p>
+        </div>
+
+        <!-- Card Saldo Geral -->
+        <div class="summary-card card-balance" id="card-balance-box">
+          <div class="card-header">
+            <h3>Saldo Atual</h3>
+            <div class="icon-circle icon-balance">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+            </div>
+          </div>
+          <p class="card-value" id="total-balance">R$ 0,00</p>
+        </div>
+      </section>
+
+      <!-- Grid Principal de Conteúdo -->
+      <div class="content-grid">
+        <!-- Coluna Esquerda: Formulário -->
+        <section class="form-section card-box">
+          <h2>Nova Transação</h2>
+          <form id="transaction-form" autocomplete="off">
+            <!-- Descrição -->
+            <div class="form-group">
+              <label for="description">Descrição</label>
+              <input type="text" id="description" placeholder="Ex: Salário, Supermercado, Aluguel" required>
+            </div>
+
+            <!-- Grid de Valores e Tipo -->
+            <div class="form-row">
+              <div class="form-group">
+                <label for="amount">Valor (R$)</label>
+                <input type="number" id="amount" step="0.01" min="0.01" placeholder="0,00" required>
+              </div>
+
+              <div class="form-group">
+                <label for="type">Tipo</label>
+                <select id="type" required>
+                  <option value="income" selected>Receita (+)</option>
+                  <option value="expense">Despesa (-)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Grid de Categoria e Data -->
+            <div class="form-row">
+              <div class="form-group">
+                <label for="category">Categoria</label>
+                <select id="category" required>
+                  <option value="Salário">Salário</option>
+                  <option value="Alimentação">Alimentação</option>
+                  <option value="Transporte">Transporte</option>
+                  <option value="Moradia">Moradia</option>
+                  <option value="Lazer">Lazer</option>
+                  <option value="Outros">Outros</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="date">Data</label>
+                <input type="date" id="date" required>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-submit">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              Adicionar Transação
+            </button>
+          </form>
+        </section>
+
+        <!-- Coluna Direita: Histórico -->
+        <section class="history-section card-box">
+          <div class="history-header">
+            <h2>Histórico de Transações</h2>
+            <!-- Filtros -->
+            <div class="filter-tabs">
+              <button class="filter-btn active" data-filter="all">Todas</button>
+              <button class="filter-btn" data-filter="income">Receitas</button>
+              <button class="filter-btn" data-filter="expense">Despesas</button>
+            </div>
+          </div>
+
+          <!-- Tabela de Transações -->
+          <div class="table-container">
+            <table class="transactions-table">
+              <thead>
+                <tr>
+                  <th>Descrição</th>
+                  <th>Categoria</th>
+                  <th>Data</th>
+                  <th class="text-right">Valor</th>
+                  <th class="text-center">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="transactions-list">
+                <!-- Linhas inseridas via JS -->
+              </tbody>
+            </table>
+            <!-- Estado Vazio -->
+            <div class="empty-state" id="empty-state">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="empty-icon">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="9" y1="15" x2="15" y2="15"></line>
+              </svg>
+              <p>Nenhuma transação cadastrada ainda.</p>
+              <span>Comece adicionando uma no formulário ao lado!</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Toast Notifications (Mensagens Rápidas) -->
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+
+  <!-- Link do JavaScript -->
+  <script src="app.js"></script>
+</body>
+</html>
